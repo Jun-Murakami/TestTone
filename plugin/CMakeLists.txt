@@ -223,6 +223,15 @@ target_link_libraries(TestTone PRIVATE
     $<$<NOT:$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>:WebViewFiles>
 )
 
+# スマホリモート（JmRemote）の製品結線層
+if(TESTTONE_ENABLE_REMOTE)
+    target_sources(TestTone PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/remote/TestToneRemote.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/remote/TestToneRemote.h)
+    target_link_libraries(TestTone PRIVATE jmremote::juce_adapter)
+    target_compile_definitions(TestTone PRIVATE TESTTONE_ENABLE_REMOTE=1)
+endif()
+
 # Windows 固有設定
 if(WIN32)
     target_compile_definitions(TestTone PRIVATE

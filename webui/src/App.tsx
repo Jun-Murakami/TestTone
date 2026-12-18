@@ -12,6 +12,8 @@ import { useGlobalZoomGuard } from './hooks/useGlobalZoomGuard';
 import { GlobalDialog } from './components/GlobalDialog';
 import LicenseDialog from './components/LicenseDialog';
 import { WebDemoMenu, MENU_WIDE_QUERY, MENU_DRAWER_WIDTH } from './components/WebDemoMenu';
+import { RemoteButton } from './components/RemoteButton';
+import { useRemote } from './hooks/useRemote';
 import './App.css';
 
 // Vite の `import.meta.env.VITE_RUNTIME` は Web ビルド (vite.config.web.ts) で 'web' に設定される。
@@ -131,6 +133,10 @@ function App() {
 
   const [licenseOpen, setLicenseOpen] = useState(false);
 
+  // スマホリモート（JmRemote）。Remote ボタンはクレジットの隣に置く。タイトル行は "TestTone" と
+  //  クレジットだけなので、固定幅 450px でも常に出せる（JmRemote Hub が動いていれば自動でつながる）。
+  const remote = useRemote(IS_WEB_MODE);
+
   // Web モード時のオーディオ起動ガード。
   //  AudioContext はユーザジェスチャ（クリック / タップ）の同期フレームでしか resume できないため、
   //  最初のクリックまでオーバーレイを出して止める。プラグインモード（!IS_WEB_MODE）では何もしない。
@@ -184,6 +190,10 @@ function App() {
               p: 2,
               pt: 0,
               overflow: 'hidden',
+              // スマホの Identify: どのインスタンスか分かるよう枠を点滅させる
+              ...(remote.identifyFlash
+                ? { outline: '3px solid', outlineColor: 'secondary.main', outlineOffset: -3 }
+                : {}),
             }
         }
       >
@@ -217,15 +227,18 @@ function App() {
           >
             TestTone
           </Typography>
-          <Typography
-            variant='caption'
-            color='text.secondary'
-            onClick={() => setLicenseOpen(true)}
-            sx={{ cursor: 'pointer' }}
-            title='Licenses'
-          >
-            by Jun Murakami
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+            <RemoteButton info={remote.info} onToggle={() => void remote.toggle()} />
+            <Typography
+              variant='caption'
+              color='text.secondary'
+              onClick={() => setLicenseOpen(true)}
+              sx={{ cursor: 'pointer', flexShrink: 0 }}
+              title='Licenses'
+            >
+              by Jun Murakami
+            </Typography>
+          </Box>
         </Box>
 
         <Paper

@@ -79,6 +79,15 @@ private:
     int lastEmittedNumOutputChannels { -1 };
     void pollAndEmitChannelLayout();
 
+    // スマホリモート（JmRemote）: Remote ボタンの表示と、スマホの Identify による枠の点滅。
+    void updateRemoteUi();
+    static juce::var remoteInfoToVar(const TestToneAudioProcessor::RemoteInfo& info);
+    int remoteStatusTick { 0 };
+    // WebUI が Remote の状態を一度でも問い合わせたら true（それまでは Identify の点滅を取っておく。
+    //  Identify で DAW がこの画面を開いた直後は、まだページの読み込み中で合図が届かないため）
+    bool remoteUiReady { false };
+    TestToneAudioProcessor::RemoteInfo lastRemoteInfo;
+
 #if defined(JUCE_WINDOWS)
     double lastHwndScaleFactor { 0.0 };
     int    lastHwndDpi         { 0 };

@@ -233,6 +233,25 @@ TestToneAudioProcessorEditor::TestToneAudioProcessorEditor(TestToneAudioProcesso
                       }
                       completion(juce::var{ false });
                   })
+              // スマホリモート（JmRemote）
+              // - 引数: "status"（既定） / "toggle" / "set", <bool> / "check_hub"（hubRunning も返す。Remote ボタンを押したとき）
+              // - 戻り値: { available, enabled, running, connected, status }。変化は "remoteStatus" イベントでも届く
+              .withNativeFunction(
+                  juce::Identifier{"remote_action"},
+                  [this](const juce::Array<juce::var>& args,
+                         juce::WebBrowserComponent::NativeFunctionCompletion completion)
+                  {
+                      remoteUiReady = true;
+                      const juce::String action = (args.size() >= 1) ? args[0].toString() : juce::String{"status"};
+                      if (action == "toggle")
+                          audioProcessor.setRemoteEnabled(!audioProcessor.getRemoteInfo().enabled);
+                      else if (action == "set" && args.size() >= 2)
+                          audioProcessor.setRemoteEnabled(static_cast<bool>(args[1]));
+                      auto result = remoteInfoToVar(audioProcessor.getRemoteInfo());
+                      if (action == "check_hub")
+                          result.getDynamicObject()->setProperty("hubRunning", audioProcessor.isRemoteHubRunning());
+                      completion(result);
+                  })
               .withNativeFunction(
                   juce::Identifier{"open_url"},
                   [](const juce::Array<juce::var>& args,
@@ -493,4 +512,35 @@ void TestToneAudioProcessorEditor::timerCallback()
    #endif
 
     pollAndEmitChannelLayout();
+    updateRemoteUi();
+}
+
+juce::var TestToneAudioProcessorEditor::remoteInfoToVar(const TestToneAudioProcessor::RemoteInfo& info)
+{
+    juce::DynamicObject::Ptr obj { new juce::DynamicObject{} };
+    obj->setProperty("available", info.available);
+    obj->setProperty("enabled", info.enabled);
+    obj->setProperty("running", info.running);
+    obj->setProperty("connected", info.connected);
+    obj->setProperty("status", info.status);
+    return juce::var(obj.get());
+}
+
+void TestToneAudioProcessorEditor::updateRemoteUi()
+{
+    // スマホの "Identify": プラグイン枠を点滅させて、どのインスタンスか見分けられるようにする
+    if (remoteUiReady && audioProcessor.consumeRemoteIdentifyRequest())
+        webView.emitEventIfBrowserIsVisible("remoteIdentify", juce::var{ true });
+
+    // 接続状態は変化したときだけ WebUI へ送る（timerCallback は 30Hz なので約 4Hz で確認）
+    if (++remoteStatusTick < 8)
+        return;
+    remoteStatusTick = 0;
+    const auto info = audioProcessor.getRemoteInfo();
+    if (info.available && (info.enabled != lastRemoteInfo.enabled || info.running != lastRemoteInfo.running
+                           || info.connected != lastRemoteInfo.connected || info.status != lastRemoteInfo.status))
+    {
+        lastRemoteInfo = info;
+        webView.emitEventIfBrowserIsVisible("remoteStatus", remoteInfoToVar(info));
+    }
 }
