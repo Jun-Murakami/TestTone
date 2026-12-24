@@ -11,6 +11,7 @@
  #define TESTTONE_VERSION_STRING "0.0.0-dev"
 #endif
 #include "KeyEventForwarder.h"
+#include "util/DiagnosticLog.h"
 
 #include <unordered_map>
 #include <cmath>
@@ -289,7 +290,12 @@ TestToneAudioProcessorEditor::TestToneAudioProcessorEditor(TestToneAudioProcesso
     if (useLocalDevServer)
         webView.goToURL(LOCAL_DEV_SERVER_ADDRESS);
     else
+    {
+        startupMonitor = std::make_unique<wvdiag::WebViewStartupMonitor>(
+            *this, webView, TESTTONE_PRODUCT_NAME, TESTTONE_VERSION_STRING,
+            wvdiag::DiagnosticLog::getLogDirectory(), &wvdiag::DiagnosticLog::log);
         webView.goToURL(juce::WebBrowserComponent::getResourceProviderRoot());
+    }
 
     // 一部ホスト（Pro Tools AAX など）はコンストラクタ中の setSize を無視して
     //  保存サイズで開きうるため、次のメッセージループで固定サイズを再強制する。
@@ -357,6 +363,9 @@ TestToneAudioProcessorEditor::getResource(const juce::String& url) const
     juce::ignoreUnused(url);
     return std::nullopt;
    #else
+    if (startupMonitor != nullptr)
+        startupMonitor->pageRequested(url);
+
     #if __has_include(<WebViewFiles.h>)
     const auto cleaned = url.startsWith("/") ? url.substring(1) : url;
     const auto resourcePath = cleaned.isEmpty() ? juce::String("index.html") : cleaned;
@@ -381,6 +390,9 @@ void TestToneAudioProcessorEditor::handleSystemAction(const juce::Array<juce::va
         const auto action = args[0].toString();
         if (action == "ready")
         {
+            if (startupMonitor != nullptr)
+                startupMonitor->frontendReady();
+
             juce::DynamicObject::Ptr init{ new juce::DynamicObject{} };
             init->setProperty("pluginName", "TestTone");
             init->setProperty("version", TESTTONE_VERSION_STRING);
