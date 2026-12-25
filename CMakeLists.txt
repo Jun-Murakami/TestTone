@@ -85,7 +85,7 @@ set(TESTTONE_SRC_DIR "${CMAKE_SOURCE_DIR}/plugin/src")
 option(TESTTONE_ENABLE_REMOTE "Build the JmRemote smartphone remote" ON)
 set(TESTTONE_JMREMOTE_GIT_REPOSITORY "https://github.com/Jun-Murakami/JmRemote.git"
     CACHE STRING "JmRemote repository (FetchContent)")
-set(TESTTONE_JMREMOTE_GIT_TAG "v0.1.0" CACHE STRING "JmRemote tag to build against")
+set(TESTTONE_JMREMOTE_GIT_TAG "v1.0.0" CACHE STRING "JmRemote tag to build against")
 if(TESTTONE_ENABLE_REMOTE)
     include(FetchContent)
     if(NOT FETCHCONTENT_SOURCE_DIR_JMREMOTE AND EXISTS "${CMAKE_SOURCE_DIR}/../JmRemote/cpp/CMakeLists.txt")
