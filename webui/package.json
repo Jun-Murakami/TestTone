@@ -1,7 +1,7 @@
 {
   "name": "testtone-webui",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "predev": "node scripts/sync-web-demos.cjs",
