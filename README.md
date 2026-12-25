@@ -2,7 +2,7 @@
 
 A minimal test-signal generator built on the same JUCE + WebView (Vite / React 19 / MUI 9) stack as the sibling plugins (ZeroComp / ZeroLimit / ZeroEQ). Generates a sine wave or pink noise; frequency and level are dialed in via a horizontal slider plus quick-jump preset buttons; an On / Off button mutes the output completely.
 
-Ships as **VST3 / AU / AAX / Standalone** on Windows / macOS and **VST3 / LV2 / CLAP / Standalone** on Linux, plus a **WebAssembly browser demo that reuses the exact same DSP**.
+Ships as **VST3 / AU / AAX / CLAP / Standalone** on Windows / macOS and **VST3 / LV2 / CLAP / Standalone** on Linux, plus a **WebAssembly browser demo that reuses the exact same DSP**.
 https://testtone-demo.web.app/
 
 <img width="471" height="349" alt="image" src="https://github.com/user-attachments/assets/f43d29a2-1133-43ca-84e9-9e1c3003120f" />
@@ -31,7 +31,7 @@ The UI uses MUI v9 with a dark theme and the Jost / Red Hat Mono fonts.
   - Linux: gcc 13+ / clang + the apt packages listed under [Building on Linux](#building-on-linux)
 - Node.js 18+ and npm (for the WebUI build)
 - JUCE (included as a git submodule — run `git submodule update --init --recursive`)
-- `clap-juce-extensions` (also a git submodule, used only for the Linux CLAP target)
+- `clap-juce-extensions` (also a git submodule, used for the CLAP target on every platform)
 - Optional: AAX SDK (place under `aax-sdk/` to enable AAX builds)
 - Optional: Inno Setup 6 (for the Windows installer)
 - Optional: [Emscripten](https://emscripten.org) (for building the Web demo WASM; this repo expects an emsdk checkout at `D:/Synching/code/JUCE/emsdk` on Windows)
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File build_windows.ps1 -Configuration Releas
 bash build_linux.sh
 ```
 
-The Windows production script builds the WebUI, compiles VST3 / AAX / Standalone, signs the AAX (when `.env` provides PACE credentials), packages a ZIP, and runs Inno Setup to produce `TestTone_<VERSION>_Windows_Setup.exe`. Output lands under `releases/<VERSION>/Windows/`.
+The Windows production script builds the WebUI, compiles VST3 / CLAP / AAX / Standalone, signs the AAX (when `.env` provides PACE credentials), packages a ZIP, and runs Inno Setup to produce `TestTone_<VERSION>_Windows_Setup.exe`. Output lands under `releases/<VERSION>/Windows/`.
 
 ### Building on Linux
 
@@ -80,7 +80,7 @@ Output:
 - Auto-installed: `~/.vst3/TestTone.vst3`, `~/.lv2/TestTone.lv2`, `~/.clap/TestTone.clap`
 - Distribution zip: `releases/<VERSION>/TestTone_<VERSION>_Linux_VST3_LV2_CLAP_Standalone.zip`
 
-LV2 and CLAP are gated behind `if(UNIX AND NOT APPLE)` in CMake, so existing Windows / macOS release flows are unaffected. AU and AAX are skipped on Linux as expected.
+LV2 is gated behind `if(UNIX AND NOT APPLE)` in CMake, so it is built on Linux only. CLAP is built on Windows, macOS and Linux. AU and AAX are skipped on Linux as expected.
 
 ### Manual CMake build (development)
 
