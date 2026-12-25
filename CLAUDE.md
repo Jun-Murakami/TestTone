@@ -36,7 +36,7 @@
 
 ### UI/UX 原則
 
-- ダークテーマ前提。MUI v7、`@fontsource/jost` をデフォルトフォントに使用
+- ダークテーマ前提。MUI v9、`@fontsource/jost` をデフォルトフォントに使用
 - 数値入力欄には `block-host-shortcuts` クラスを付与（DAW へのキーイベント転送を抑制）
 - スライダーの修飾キー（Ctrl/Cmd/Shift）+ ドラッグで微調整、+ クリックで `defaultValue` リセット
 - プラグインウィンドウ最小 420 × 220、初期 560 × 280
@@ -127,7 +127,7 @@
 
 Web ブリッジ層（`webui/src/bridge/web/`）:
 - `WebParamState.ts` — `WebSliderState` / `WebToggleState` / `WebComboBoxState`
-  - juce-framework-frontend-mirror と同じ `valueChangedEvent.addListener` インターフェース
+  - @juce-framework/webview と同じ `valueChangedEvent.addListener` インターフェース
 - `juce-shim.ts` — TestTone のパラメータ（TONE_TYPE / FREQUENCY / DBFS / ON / CH_L / CH_R）を登録、
   値変化を `webAudioEngine` 経由で WASM に流す
 - `WebAudioEngine.ts` — AudioContext 起動、worklet 接続、WASM ロード、パラメータ転送
@@ -142,7 +142,7 @@ AudioWorklet（`webui/public-web/worklet/dsp-processor.js`）:
 
 Vite 構成:
 - `vite.config.ts` — プラグインビルド（`outDir: ../plugin/ui/public`）
-- `vite.config.web.ts` — Web デモビルド（`outDir: dist`、`juce-framework-frontend-mirror` を `juce-shim.ts` に alias、`public-web/` を配信、`VITE_RUNTIME=web` を埋め込む）
+- `vite.config.web.ts` — Web デモビルド（`outDir: dist`、`@juce-framework/webview` を `juce-shim.ts` に alias、`public-web/` を配信、`VITE_RUNTIME=web` を埋め込む）
 
 App.tsx の Web/プラグイン切替:
 - `IS_WEB_MODE = import.meta.env.VITE_RUNTIME === 'web'` で判定
