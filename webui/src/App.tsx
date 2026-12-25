@@ -231,7 +231,8 @@ function App() {
             <RemoteButton info={remote.info} onToggle={() => void remote.toggle()} />
             <Typography
               variant='caption'
-              color='text.secondary'
+              // クレジットは本文と同じ明るさ (灰色ではヘッダーの地の色に沈む)
+              color='textPrimary'
               onClick={() => setLicenseOpen(true)}
               sx={{ cursor: 'pointer', flexShrink: 0 }}
               title='Licenses'
@@ -457,14 +458,14 @@ function App() {
           <Box sx={{ width: 450, maxWidth: '100%', textAlign: 'center' }}>
             <Typography
               variant='caption'
-              color='text.secondary'
+              color='textSecondary'
               sx={{ display: 'block', fontSize: '0.7rem', lineHeight: 1.6, px: 2 }}
             >
               TestTone — sine / pink-noise generator. WebAssembly browser demo of the same DSP that runs inside the JUCE plugin.
             </Typography>
             <Typography
               variant='caption'
-              color='text.secondary'
+              color='textSecondary'
               sx={{ display: 'block', fontSize: '0.7rem', lineHeight: 1.6, px: 2 }}
             >
               シンプルなテストトーン（サイン波 / ピンクノイズ）ジェネレータの WebAssembly ブラウザデモです。
