@@ -1,0 +1,6 @@
+TONE_TYPE | Tone Type |  | default 0 | 0..1: 0 0 0 1 1 | automatable | Sine, Pink Noise
+FREQUENCY | Frequency | Hz | default 1000 | 0..1: 20 112.5 632.5 3557 2e+04 | automatable
+DBFS | Level | dB | default -18 | 0..1: -90 -67.5 -45 -22.5 0 | automatable
+ON | On |  | default 0 | 0..1: 0 0 1 1 1 | automatable
+CH_L | Channel L |  | default 1 | 0..1: 0 0 1 1 1 | automatable
+CH_R | Channel R |  | default 1 | 0..1: 0 0 1 1 1 | automatable

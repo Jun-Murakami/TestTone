@@ -72,8 +72,12 @@ export const PresetSliderCombo: React.FC<PresetSliderComboProps> = ({
   presetEpsilon,
 }) => {
   const { value, state: sliderState, setScaled } = useJuceSliderValue(parameterId);
+  // wheel ハンドラから最新値を参照するための Latest Ref。
+  //  ref 書き込みは render 中ではなく effect で行う（concurrent 安全）。
   const valueRef = useRef(value);
-  valueRef.current = value;
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
 
   const [isDragging, setIsDragging] = useState(false);
 

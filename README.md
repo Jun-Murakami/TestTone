@@ -1,6 +1,6 @@
 # TestTone
 
-A minimal test-signal generator built on the same JUCE + WebView (Vite / React 19 / MUI 7) stack as the sibling plugins (ZeroComp / ZeroLimit / ZeroEQ). Generates a sine wave or pink noise; frequency and level are dialed in via a horizontal slider plus quick-jump preset buttons; an On / Off button mutes the output completely.
+A minimal test-signal generator built on the same JUCE + WebView (Vite / React 19 / MUI 9) stack as the sibling plugins (ZeroComp / ZeroLimit / ZeroEQ). Generates a sine wave or pink noise; frequency and level are dialed in via a horizontal slider plus quick-jump preset buttons; an On / Off button mutes the output completely.
 
 Ships as **VST3 / AU / AAX / Standalone** on Windows / macOS and **VST3 / LV2 / CLAP / Standalone** on Linux, plus a **WebAssembly browser demo that reuses the exact same DSP**.
 https://testtone-demo.web.app/
@@ -20,7 +20,7 @@ https://testtone-demo.web.app/
 - Slider fine-adjust on **Ctrl / Cmd / Shift + drag**; modifier + click resets to default. Numeric fields carry `block-host-shortcuts` so DAW key bindings don't fire while you type.
 - All tooltips are in English.
 
-The UI uses MUI v7 with a dark theme and the Jost / Red Hat Mono fonts.
+The UI uses MUI v9 with a dark theme and the Jost / Red Hat Mono fonts.
 
 ## Requirements
 
@@ -67,7 +67,7 @@ sudo apt install -y \
   libasound2-dev libjack-jackd2-dev libcurl4-openssl-dev \
   libfreetype-dev libfontconfig1-dev \
   libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
-  libxinerama-dev libxrandr-dev libxrender-dev \
+  libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
   libwebkit2gtk-4.1-dev libglu1-mesa-dev mesa-common-dev libgtk-3-dev
 
 git submodule update --init --recursive   # JUCE + clap-juce-extensions
@@ -108,7 +108,7 @@ Debug builds load the WebUI from `http://127.0.0.1:5173`. Release builds embed t
 
 ### Web demo (WebAssembly)
 
-The same DSP (`tt::dsp::ToneGenerator`) is mirrored as JUCE-free C++ in `wasm/src/tone_generator.h`, compiled to WebAssembly with Emscripten, and driven by an `AudioWorklet` in the browser. The React UI is reused verbatim — `vite.config.web.ts` swaps `juce-framework-frontend-mirror` for a local shim (`src/bridge/web/juce-shim.ts`) that owns parameter state and forwards changes through `WebAudioEngine` → AudioWorklet → WASM.
+The same DSP (`tt::dsp::ToneGenerator`) is mirrored as JUCE-free C++ in `wasm/src/tone_generator.h`, compiled to WebAssembly with Emscripten, and driven by an `AudioWorklet` in the browser. The React UI is reused verbatim — `vite.config.web.ts` swaps `@juce-framework/webview` for a local shim (`src/bridge/web/juce-shim.ts`) that owns parameter state and forwards changes through `WebAudioEngine` → AudioWorklet → WASM.
 
 > **Important:** if you change the DSP, update `wasm/src/tone_generator.h` to match and rebuild the WASM. Otherwise the browser demo will silently drift from the plugin.
 
@@ -244,7 +244,7 @@ TestTone/
 │  │  │  ├─ HorizontalParameter.tsx / ParameterFader.tsx  # Generic faders (kept for future reuse)
 │  │  │  ├─ WebDemoMenu.tsx        # Web-demo-only side drawer linking to sister plugins
 │  │  │  └─ LicenseDialog.tsx, GlobalDialog.tsx
-│  │  ├─ bridge/juce.ts            # Wrapper around juce-framework-frontend-mirror
+│  │  ├─ bridge/juce.ts            # Wrapper around @juce-framework/webview
 │  │  ├─ bridge/web/               # Web-demo replacements (juce-shim, WebAudioEngine, etc.)
 │  │  └─ hooks/useJuceParam.ts     # APVTS subscription hooks (useSyncExternalStore)
 │  ├─ scripts/sync-web-demos.cjs   # Mirrors ../../web_demos.json into src/assets/

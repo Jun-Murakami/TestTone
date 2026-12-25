@@ -35,9 +35,20 @@ TestToneAudioProcessor::TestToneAudioProcessor()
 {
     // WebView 起動診断ログ + Linux 描画/起動緩和策（エディタ生成より前に実行）
     wvdiag::DiagnosticLog::install(TESTTONE_PRODUCT_NAME, TESTTONE_VERSION_STRING);
+
+#if TESTTONE_ENABLE_REMOTE
+    // 作るだけでは通信しない。読み込みから 1.5 秒たってから JmRemote Hub を探し、見つけたらつなぐ
+    //  （プラグインスキャンで一瞬だけ作られるインスタンスはつながらない）。
+    remote = std::make_unique<jmremote::JuceRemoteSession>(*this, parameters, tt::remote::makeProduct(*this));
+#endif
 }
 
-TestToneAudioProcessor::~TestToneAudioProcessor() = default;
+TestToneAudioProcessor::~TestToneAudioProcessor()
+{
+#if TESTTONE_ENABLE_REMOTE
+    remote.reset();
+#endif
+}
 
 juce::AudioProcessorValueTreeState::ParameterLayout TestToneAudioProcessor::createParameterLayout()
 {
@@ -161,7 +172,12 @@ juce::AudioProcessorEditor* TestToneAudioProcessor::createEditor()
 
 void TestToneAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    if (auto xml = parameters.copyState().createXml())
+    auto state = parameters.copyState();
+#if TESTTONE_ENABLE_REMOTE
+    // スマホリモートのインスタンス ID と「利用者が OFF にした」を子ノード "Remote" に保存する
+    remote->saveTo(state);
+#endif
+    if (auto xml = state.createXml())
         copyXmlToBinary(*xml, destData);
 }
 
@@ -170,8 +186,74 @@ void TestToneAudioProcessor::setStateInformation(const void* data, int sizeInByt
     if (auto xml = getXmlFromBinary(data, sizeInBytes))
     {
         if (xml->hasTagName(parameters.state.getType()))
-            parameters.replaceState(juce::ValueTree::fromXml(*xml));
+        {
+            auto state = juce::ValueTree::fromXml(*xml);
+#if TESTTONE_ENABLE_REMOTE
+            remote->restoreFrom(state);
+#endif
+            // "Remote" はパラメータではないので APVTS の状態には入れない
+            state.removeChild(state.getChildWithName("Remote"), nullptr);
+            parameters.replaceState(state);
+        }
     }
+}
+
+void TestToneAudioProcessor::updateTrackProperties(const TrackProperties& properties)
+{
+#if TESTTONE_ENABLE_REMOTE
+    // DAW のトラック名と色をスマホの一覧に出す
+    remote->setTrackProperties(properties);
+#else
+    juce::ignoreUnused(properties);
+#endif
+}
+
+TestToneAudioProcessor::RemoteInfo TestToneAudioProcessor::getRemoteInfo() const
+{
+    RemoteInfo info;
+#if TESTTONE_ENABLE_REMOTE
+    const auto session = remote->info();
+    info.available = true;
+    info.enabled = session.enabled;
+    info.running = session.running;
+    info.connected = session.connected;
+    info.status = juce::String(session.status);
+#endif
+    return info;
+}
+
+void TestToneAudioProcessor::setRemoteEnabled(bool enabled)
+{
+#if TESTTONE_ENABLE_REMOTE
+    remote->setUserEnabled(enabled);
+#else
+    juce::ignoreUnused(enabled);
+#endif
+}
+
+bool TestToneAudioProcessor::isRemoteHubRunning() const
+{
+#if TESTTONE_ENABLE_REMOTE
+    return jmremote::JuceRemoteSession::isHubRunning();
+#else
+    return false;
+#endif
+}
+
+#if TESTTONE_ENABLE_REMOTE
+juce::VST3ClientExtensions* TestToneAudioProcessor::getVST3ClientExtensions()
+{
+    return remote->vst3ClientExtensions();
+}
+#endif
+
+bool TestToneAudioProcessor::consumeRemoteIdentifyRequest()
+{
+#if TESTTONE_ENABLE_REMOTE
+    return remote->consumeIdentifyRequest();
+#else
+    return false;
+#endif
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
