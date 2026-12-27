@@ -17,4 +17,7 @@ namespace tt::id {
     const juce::ParameterID ON        { "ON",        1 };
     const juce::ParameterID CH_L      { "CH_L",      1 };
     const juce::ParameterID CH_R      { "CH_R",      1 };
+    // バイパス（6 製品共通の ID。スマホのバイパスボタンもこの ID を探す）。2 番目の値は AU での並びを決める版で、
+    //  後から足したパラメータは大きくする（既存のパラメータの並びを変えないため）
+    const juce::ParameterID BYPASS    { "BYPASS",    2 };
 }  // namespace tt::id

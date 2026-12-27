@@ -94,6 +94,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout TestToneAudioProcessor::crea
         "Channel R",
         true));
 
+    // BYPASS: DAW のバイパスとスマホのバイパスボタン。
+    params.push_back(std::make_unique<juce::AudioParameterBool>(
+        tt::id::BYPASS,
+        "Bypass",
+        false));
+
     return { params.begin(), params.end() };
 }
 
@@ -109,9 +115,20 @@ void TestToneAudioProcessor::setCurrentProgram(int) {}
 const juce::String TestToneAudioProcessor::getProgramName(int) { return {}; }
 void TestToneAudioProcessor::changeProgramName(int, const juce::String&) {}
 
-void TestToneAudioProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/)
+juce::AudioProcessorParameter* TestToneAudioProcessor::getBypassParameter() const
+{
+    // LV2 では DAW のバイパスが別の口（lv2:enabled）で届き、ここで返したパラメータは毎ブロック上書きされて
+    //  スマホから切り替えられない。返さなければ、DAW のバイパスは JUCE が、スマホのバイパスは processBlock が扱う
+    if (wrapperType == wrapperType_LV2)
+        return nullptr;
+    return parameters.getParameter(tt::id::BYPASS.getParamID());
+}
+
+void TestToneAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     generator.prepare(sampleRate);
+    bypassSwitch.prepare(sampleRate, getMainBusNumOutputChannels(), samplesPerBlock,
+                         parameters.getRawParameterValue(tt::id::BYPASS.getParamID())->load() > 0.5f);
 }
 
 void TestToneAudioProcessor::releaseResources()
@@ -137,6 +154,10 @@ void TestToneAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce
     const int numSamples = buffer.getNumSamples();
     if (numSamples <= 0) return;
 
+    // バイパス中は、テスト信号の代わりに入力の音をそのまま通す
+    bypassSwitch.captureInput(buffer, getMainBusNumInputChannels(),
+                              parameters.getRawParameterValue(tt::id::BYPASS.getParamID())->load() > 0.5f);
+
     // 入力は完全に無視して、テスト信号で上書きする（テストツールとして自然）。
     const float freqHz = parameters.getRawParameterValue(tt::id::FREQUENCY.getParamID())->load();
     const float levelDb = parameters.getRawParameterValue(tt::id::DBFS.getParamID())->load();
@@ -161,6 +182,8 @@ void TestToneAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce
         if (! chL && numChannels > 0) buffer.clear(0, 0, numSamples);
         if (! chR && numChannels > 1) buffer.clear(1, 0, numSamples);
     }
+
+    bypassSwitch.apply(buffer);
 }
 
 bool TestToneAudioProcessor::hasEditor() const { return true; }

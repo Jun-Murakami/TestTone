@@ -185,6 +185,7 @@ The drawer menu in the Web demo links to the sister plugins. Its source of truth
 | `ON`        | bool             | off / on           | off     | OFF produces complete silence — the safe default when the plugin is just inserted. |
 | `CH_L`      | bool             | off / on           | on      | Per-channel mute for the left channel.                                             |
 | `CH_R`      | bool             | off / on           | on      | Per-channel mute for the right channel (no-op on a mono bus).                      |
+| `BYPASS`    | bool             | off / on           | off     | Same as the host's bypass: the input passes through instead of the tone (10 ms crossfade). |
 
 The DSP additionally clamps `FREQUENCY` to `[20, 20000]` Hz and `DBFS` to `[-120, 0]` dB internally, regardless of UI state.
 

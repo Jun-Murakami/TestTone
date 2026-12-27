@@ -19,7 +19,8 @@ namespace tt::remote
                                     tt::id::DBFS.getParamID().toStdString(),
                                     tt::id::ON.getParamID().toStdString(),
                                     tt::id::CH_L.getParamID().toStdString(),
-                                    tt::id::CH_R.getParamID().toStdString() };
+                                    tt::id::CH_R.getParamID().toStdString(),
+                                    tt::id::BYPASS.getParamID().toStdString() };
 
         // テスト信号ジェネレータなのでメーターは無い（readMeters / readSpectrum も設定しない）
         product.meterLayout.levelFields = {};

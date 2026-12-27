@@ -56,6 +56,7 @@
 - `FREQUENCY`: float, 20..20000 Hz, log skew, 既定 1000
 - `DBFS`:      float, -90..0 dB, 既定 -18
 - `ON`:        bool, 既定 OFF（プラグイン挿入時に意図せず音を出さないため）
+- `BYPASS`:    bool, 既定 false。DAW のバイパスも同じパラメータ（`getBypassParameter`。LV2 だけは nullptr）。トーンの代わりに入力の音を出す（`util/BypassSwitch.h` が 10ms のクロスフェードで切り替える）
 
 ### React 設計方針
 

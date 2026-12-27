@@ -7,6 +7,7 @@
 
 #include "ParameterIDs.h"
 #include "dsp/ToneGenerator.h"
+#include "util/BypassSwitch.h"
 
 #include <memory>
 
@@ -42,6 +43,8 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
     void updateTrackProperties(const TrackProperties& properties) override;
+    // DAW のバイパスとスマホのバイパスボタンが、同じ BYPASS パラメータを動かすようにする
+    juce::AudioProcessorParameter* getBypassParameter() const override;
 
     juce::AudioProcessorValueTreeState& getState() { return parameters; }
 
@@ -69,6 +72,8 @@ public:
 private:
     juce::AudioProcessorValueTreeState parameters;
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    audioutil::BypassSwitch bypassSwitch; // audio thread のみ（prepare を除く）
 
     tt::dsp::ToneGenerator generator;
 

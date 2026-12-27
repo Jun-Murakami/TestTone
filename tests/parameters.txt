@@ -4,3 +4,4 @@ DBFS | Level | dB | default -18 | 0..1: -90 -67.5 -45 -22.5 0 | automatable
 ON | On |  | default 0 | 0..1: 0 0 1 1 1 | automatable
 CH_L | Channel L |  | default 1 | 0..1: 0 0 1 1 1 | automatable
 CH_R | Channel R |  | default 1 | 0..1: 0 0 1 1 1 | automatable
+BYPASS | Bypass |  | default 0 | 0..1: 0 0 1 1 1 | automatable
