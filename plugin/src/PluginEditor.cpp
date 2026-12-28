@@ -476,9 +476,12 @@ void TestToneAudioProcessorEditor::applyDisplayScale()
     setTransform(juce::AffineTransform::scale(s));
 
     // 固定サイズなので settle 機構が無い。transform 適用後に WebView ネイティブ子窓を新 transform 下へ
-    //  再配置させるため、1px ジグルで resized()→webView.setBounds を再発火させる。同期連続 setBounds は
-    //  WebKitGTK の描画を固めるため 2-tick に分割する（step1: 1px 縮め / step2: 次 tick で戻す）。
-    setSize(kFixedWidth, kFixedHeight - 1);
+    //  再配置させるため、webView の高さを 1px 変えて戻す。同期連続 setBounds は WebKitGTK の描画を
+    //  固めるため 2-tick に分割する（step1: 1px 縮め / step2: 次 tick で戻す）。
+    //  editor 自体の大きさは変えない: ホストにも 1px 小さい大きさが伝わり、開いている最中の REAPER が
+    //  そちらを採って、窓の下端が 1px 欠けることがある（VST3 は毎回、LV2 はときどき）。
+    //  transform が変わったときの大きさは、setTransform だけでラッパーからホストへ伝わる。
+    webView.setBounds(getLocalBounds().withTrimmedBottom(1));
     resyncStep2Pending = true;
 #endif
 }
@@ -510,12 +513,12 @@ void TestToneAudioProcessorEditor::timerCallback()
     if (! webViewLifetimeGuard.isConstructed()) return;
 
 #if JUCE_LINUX || JUCE_BSD
-    // applyDisplayScale が張った 1px ジグルの 2-tick 目: 縮めた分を固定サイズへ戻し、新 transform 下で
+    // applyDisplayScale が張った 1px ジグルの 2-tick 目: 縮めた分を戻し、新 transform 下で
     //  WebView 子窓を最終配置に収束させる（同期連続 setBounds による WebKitGTK 描画固着を避けるため分割）。
     if (resyncStep2Pending)
     {
         resyncStep2Pending = false;
-        setSize(kFixedWidth, kFixedHeight);
+        resized();
     }
 #endif
 
